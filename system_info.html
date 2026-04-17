@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}System Info{% endblock %}
+{% block page_title %}System Info{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('system_info') }}" class="btn btn-secondary btn-sm">&#8635; Refresh</a>
+{% endblock %}
+
+{% block content %}
+<div style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">
+  Collected at {{ data.collected_at }}
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+  <!-- OS -->
+  <div class="card">
+    <div class="card-title">Operating System</div>
+    <div class="kv-grid">
+      <span class="key">Hostname</span>      <span class="val mono">{{ data.os.hostname }}</span>
+      <span class="key">OS</span>            <span class="val">{{ data.os.os }} {{ data.os.release }}</span>
+      <span class="key">Architecture</span>  <span class="val">{{ data.os.architecture }}</span>
+      <span class="key">Uptime</span>        <span class="val">{{ data.os.uptime }}</span>
+      <span class="key">Boot Time</span>     <span class="val">{{ data.os.boot_time }}</span>
+    </div>
+  </div>
+
+  <!-- CPU -->
+  <div class="card">
+    <div class="card-title">CPU</div>
+    <div class="kv-grid">
+      <span class="key">Processor</span>      <span class="val" style="word-break:break-word">{{ data.cpu.processor or "N/A" }}</span>
+      <span class="key">Physical Cores</span> <span class="val">{{ data.cpu.physical_cores }}</span>
+      <span class="key">Logical Cores</span>  <span class="val">{{ data.cpu.logical_cores }}</span>
+      <span class="key">Frequency</span>      <span class="val">{{ data.cpu.frequency_mhz }} MHz</span>
+      <span class="key">Usage</span>
+      <span class="val">
+        {{ data.cpu.usage_percent }}%
+        <div class="disk-bar-wrap" style="margin-top:4px;">
+          <div class="disk-bar {% if data.cpu.usage_percent >= 90 %}crit{% elif data.cpu.usage_percent >= 70 %}warn{% endif %}"
+               style="width:{{ data.cpu.usage_percent }}%"></div>
+        </div>
+      </span>
+    </div>
+  </div>
+
+  <!-- Memory -->
+  <div class="card">
+    <div class="card-title">Memory</div>
+    <div class="kv-grid">
+      <span class="key">Total RAM</span>   <span class="val">{{ data.memory.total_gb }} GB</span>
+      <span class="key">Used</span>
+      <span class="val">
+        {{ data.memory.used_gb }} GB ({{ data.memory.usage_percent }}%)
+        <div class="disk-bar-wrap" style="margin-top:4px;">
+          <div class="disk-bar {% if data.memory.usage_percent >= 90 %}crit{% elif data.memory.usage_percent >= 75 %}warn{% endif %}"
+               style="width:{{ data.memory.usage_percent }}%"></div>
+        </div>
+      </span>
+      <span class="key">Available</span>  <span class="val">{{ data.memory.available_gb }} GB</span>
+      <span class="key">Swap Total</span> <span class="val">{{ data.memory.swap_total_gb }} GB</span>
+      <span class="key">Swap Used</span>  <span class="val">{{ data.memory.swap_used_gb }} GB</span>
+    </div>
+  </div>
+
+  <!-- Network -->
+  <div class="card">
+    <div class="card-title">Network Interfaces</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Interface</th><th>IPv4</th><th>Up</th><th>Speed</th></tr>
+        </thead>
+        <tbody>
+          {% for iface in data.network %}
+          <tr>
+            <td class="mono">{{ iface.name }}</td>
+            <td class="mono">{{ iface.ipv4 or "—" }}</td>
+            <td>
+              {% if iface.is_up %}
+                <span class="badge badge-success">Up</span>
+              {% else %}
+                <span class="badge badge-neutral">Down</span>
+              {% endif %}
+            </td>
+            <td>{{ iface.speed_mbps ~ " Mbps" if iface.speed_mbps else "—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Disks — full width -->
+<div class="card">
+  <div class="card-title">Disks</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Device</th><th>Mount</th><th>FS</th><th>Total</th><th>Used</th><th>Free</th><th style="width:160px">Usage</th></tr>
+      </thead>
+      <tbody>
+        {% for disk in data.disks %}
+        {% set pct = disk.usage_percent %}
+        <tr>
+          <td class="mono">{{ disk.device }}</td>
+          <td class="mono">{{ disk.mountpoint }}</td>
+          <td>{{ disk.fstype }}</td>
+          <td>{{ disk.total_gb }} GB</td>
+          <td>{{ disk.used_gb }} GB</td>
+          <td>{{ disk.free_gb }} GB</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="disk-bar-wrap" style="flex:1;">
+                <div class="disk-bar {% if pct >= 90 %}crit{% elif pct >= 75 %}warn{% endif %}"
+                     style="width:{{ pct }}%"></div>
+              </div>
+              <span style="width:36px;text-align:right;font-size:12px;">{{ pct }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

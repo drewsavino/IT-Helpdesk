@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} KB Article{% endblock %}
+{% block page_title %}{{ action }} KB Article{% endblock %}
+
+{% block content %}
+<div style="max-width:640px;">
+  <div class="card">
+    <div class="card-title">{{ action }} Article</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required
+               value="{{ article.title if article else '' }}"
+               placeholder="e.g. VPN Connection Issues" />
+      </div>
+
+      <div class="form-group">
+        <label for="tags">Tags</label>
+        <input type="text" id="tags" name="tags"
+               value="{{ article.tags if article else '' }}"
+               placeholder="e.g. network,vpn,remote (comma-separated)" />
+        <div class="form-hint">Comma-separated, lowercase. Used for filtering and ticket suggestions.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="body">Body</label>
+        <textarea id="body" name="body" rows="12" required
+                  placeholder="Step-by-step troubleshooting instructions…">{{ article.body if article else '' }}</textarea>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary">
+          {% if action == "Add" %}Add Article{% else %}Save Changes{% endif %}
+        </button>
+        {% if article %}
+          <a href="{{ url_for('kb_view', article_id=article.id) }}" class="btn btn-secondary">Cancel</a>
+        {% else %}
+          <a href="{{ url_for('kb_list') }}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

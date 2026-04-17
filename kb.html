@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Base{% endblock %}
+{% block page_title %}Knowledge Base{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('kb_add') }}" class="btn btn-primary btn-sm">&#43; New Article</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search bar -->
+<form method="GET" action="{{ url_for('kb_list') }}" class="search-form">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search articles…" />
+  <button type="submit" class="btn btn-secondary">Search</button>
+  {% if query or tag %}
+    <a href="{{ url_for('kb_list') }}" class="btn btn-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<!-- Tag filter chips -->
+{% if all_tags %}
+<div style="margin-bottom:16px;">
+  <a href="{{ url_for('kb_list', q=query) }}" class="tag {% if not tag %}active{% endif %}">All</a>
+  {% for t in all_tags %}
+    <a href="{{ url_for('kb_list', q=query, tag=t) }}" class="tag {% if tag == t %}active{% endif %}">{{ t }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="padding:0;">
+  {% if articles %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Title</th><th>Tags</th><th>Updated</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for art in articles %}
+        <tr>
+          <td class="text-muted text-sm">{{ art.id }}</td>
+          <td>
+            <a href="{{ url_for('kb_view', article_id=art.id) }}"
+               style="color:var(--accent);text-decoration:none;font-weight:500;">
+              {{ art.title }}
+            </a>
+          </td>
+          <td>
+            {% for t in art.tags.split(',') if t.strip() %}
+              <span class="tag">{{ t.strip() }}</span>
+            {% endfor %}
+          </td>
+          <td class="text-muted text-sm">{{ art.updated_at[:10] }}</td>
+          <td>
+            <div class="btn-group">
+              <a href="{{ url_for('kb_edit', article_id=art.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('kb_delete', article_id=art.id) }}" style="display:inline;"
+                    onsubmit="return confirm('Delete this article?')">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      No articles found.
+      <a href="{{ url_for('kb_add') }}" class="btn btn-primary btn-sm" style="margin-left:10px;">Add one</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block page_title %}{{ article.title }}{% endblock %}
+{% block topbar_actions %}
+  <div class="btn-group">
+    <a href="{{ url_for('kb_edit', article_id=article.id) }}" class="btn btn-secondary btn-sm">&#9998; Edit</a>
+    <form method="POST" action="{{ url_for('kb_delete', article_id=article.id) }}"
+          onsubmit="return confirm('Delete this article?')">
+      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+    </form>
+    <a href="{{ url_for('kb_list') }}" class="btn btn-secondary btn-sm">&#8592; Back</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+      <span class="text-muted text-sm">#{{ article.id }}</span>
+      {% for t in article.tags.split(',') if t.strip() %}
+        <span class="tag">{{ t.strip() }}</span>
+      {% endfor %}
+      <span class="text-muted text-sm" style="margin-left:auto;">Updated {{ article.updated_at[:10] }}</span>
+    </div>
+    <div class="prose">{{ article.body }}</div>
+  </div>
+</div>
+{% endblock %}

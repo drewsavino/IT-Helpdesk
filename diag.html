@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Diagnostics{% endblock %}
+{% block page_title %}Network Diagnostics{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+
+  <!-- Forms panel -->
+  <div>
+    <!-- Tab buttons -->
+    <div class="diag-tabs" id="diagTabs">
+      <button class="diag-tab {% if not diag_type or diag_type == 'ping' %}active{% endif %}"
+              onclick="switchTab('ping')">&#128225; Ping</button>
+      <button class="diag-tab {% if diag_type == 'dns' %}active{% endif %}"
+              onclick="switchTab('dns')">&#127760; DNS</button>
+      <button class="diag-tab {% if diag_type == 'port' %}active{% endif %}"
+              onclick="switchTab('port')">&#128268; Port Check</button>
+    </div>
+
+    <!-- Ping form -->
+    <div class="diag-panel card {% if not diag_type or diag_type == 'ping' %}active{% endif %}" id="panel-ping">
+      <div class="card-title">Ping</div>
+      <form method="POST" action="{{ url_for('diag') }}">
+        <input type="hidden" name="type" value="ping" />
+        <div class="form-group">
+          <label>Host / IP</label>
+          <input type="text" name="host" value="{{ form_data.get('host', '') }}"
+                 placeholder="e.g. 8.8.8.8 or google.com" required />
+        </div>
+        <div class="form-group">
+          <label>Packets</label>
+          <input type="number" name="count" value="{{ form_data.get('count', 4) }}" min="1" max="20" style="width:100px;" />
+        </div>
+        <button type="submit" class="btn btn-primary">Run Ping</button>
+      </form>
+    </div>
+
+    <!-- DNS form -->
+    <div class="diag-panel card {% if diag_type == 'dns' %}active{% endif %}" id="panel-dns">
+      <div class="card-title">DNS Resolution</div>
+      <form method="POST" action="{{ url_for('diag') }}">
+        <input type="hidden" name="type" value="dns" />
+        <div class="form-group">
+          <label>Hostname</label>
+          <input type="text" name="hostname" value="{{ form_data.get('hostname', '') }}"
+                 placeholder="e.g. google.com" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Resolve</button>
+      </form>
+    </div>
+
+    <!-- Port form -->
+    <div class="diag-panel card {% if diag_type == 'port' %}active{% endif %}" id="panel-port">
+      <div class="card-title">TCP Port Check</div>
+      <form method="POST" action="{{ url_for('diag') }}">
+        <input type="hidden" name="type" value="port" />
+        <div class="form-group">
+          <label>Host / IP</label>
+          <input type="text" name="host" value="{{ form_data.get('host', '') }}"
+                 placeholder="e.g. 10.0.0.1" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label>Port</label>
+            <input type="number" name="port" value="{{ form_data.get('port', 443) }}" min="1" max="65535" required />
+          </div>
+          <div class="form-group">
+            <label>Timeout (s)</label>
+            <input type="number" name="timeout" value="{{ form_data.get('timeout', 5) }}" min="1" max="30" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Check Port</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Result panel -->
+  <div>
+    {% if result %}
+
+      {% if diag_type == 'ping' %}
+        <div class="card result-box {{ 'result-pass' if result.success else 'result-fail' }}">
+          <div style="font-size:16px;font-weight:700;margin-bottom:14px;">
+            {{ '✓ Reachable' if result.success else '✗ Unreachable' }}
+          </div>
+          <div class="kv-grid">
+            <span class="key">Host</span>        <span class="val mono">{{ result.host }}</span>
+            <span class="key">Sent</span>         <span class="val">{{ result.packets_sent }}</span>
+            <span class="key">Received</span>     <span class="val">{{ result.packets_received }}</span>
+            <span class="key">Lost</span>         <span class="val">{{ result.packets_sent - result.packets_received }}</span>
+            <span class="key">Avg Latency</span> <span class="val">{{ result.latency_ms ~ " ms" if result.latency_ms is not none else "N/A" }}</span>
+            {% if result.error %}
+            <span class="key">Error</span>       <span class="val" style="color:var(--danger);">{{ result.error }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+      {% elif diag_type == 'dns' %}
+        <div class="card result-box {{ 'result-pass' if result.success else 'result-fail' }}">
+          <div style="font-size:16px;font-weight:700;margin-bottom:14px;">
+            {{ '✓ Resolved' if result.success else '✗ Failed' }}
+          </div>
+          <div class="kv-grid">
+            <span class="key">Hostname</span> <span class="val mono">{{ result.hostname }}</span>
+            {% if result.success %}
+              {% for addr in result.addresses %}
+              <span class="key">{% if loop.first %}Addresses{% else %}&nbsp;{% endif %}</span>
+              <span class="val mono">{{ addr }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="key">Error</span> <span class="val" style="color:var(--danger);">{{ result.error }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+      {% elif diag_type == 'port' %}
+        <div class="card result-box {{ 'result-pass' if result.success else 'result-fail' }}">
+          <div style="font-size:16px;font-weight:700;margin-bottom:14px;">
+            {{ '✓ Port Open' if result.success else '✗ Closed / Filtered' }}
+          </div>
+          <div class="kv-grid">
+            <span class="key">Host</span>    <span class="val mono">{{ result.host }}</span>
+            <span class="key">Port</span>    <span class="val">{{ result.port }}</span>
+            <span class="key">Status</span>  <span class="val">{{ 'Open' if result.success else 'Closed or filtered' }}</span>
+            <span class="key">Latency</span> <span class="val">{{ result.latency_ms ~ " ms" if result.latency_ms is not none else "N/A" }}</span>
+            {% if result.error %}
+            <span class="key">Error</span>   <span class="val" style="color:var(--danger);">{{ result.error }}</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+    {% else %}
+      <div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">
+        <div style="font-size:40px;margin-bottom:12px;">&#128225;</div>
+        <div>Choose a diagnostic tool and run a check.<br>Results will appear here.</div>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.diag-tab').forEach((b, i) => {
+    b.classList.toggle('active', ['ping','dns','port'][i] === name);
+  });
+  document.querySelectorAll('.diag-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + name);
+  });
+}
+</script>
+{% endblock %}

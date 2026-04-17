@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Total Users</div>
+    <div class="value">{{ stats.total_users }}</div>
+    <div class="sub">{{ stats.active_users }} active · {{ stats.disabled_users }} disabled</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">KB Articles</div>
+    <div class="value">{{ stats.kb_articles }}</div>
+    <div class="sub">Local knowledge base</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Hostname</div>
+    <div class="value" style="font-size:18px;margin-top:8px;">{{ stats.hostname }}</div>
+    <div class="sub">This machine</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <a href="{{ url_for('ticket') }}"     class="btn btn-primary">&#127915; Classify a Ticket</a>
+      <a href="{{ url_for('system_info') }}" class="btn btn-secondary">&#128202; View System Info</a>
+      <a href="{{ url_for('users_create') }}" class="btn btn-secondary">&#43; Create User</a>
+      <a href="{{ url_for('kb_add') }}"     class="btn btn-secondary">&#43; Add KB Article</a>
+      <a href="{{ url_for('diag') }}"       class="btn btn-secondary">&#128225; Run Diagnostics</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">About This Suite</div>
+    <p style="color:var(--text-muted);line-height:1.7;font-size:13px;">
+      A local, offline-first IT helpdesk automation toolkit. All data is stored
+      on this machine — no cloud services or internet connection required.
+    </p>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+      <div class="flex items-center gap-8">
+        <span class="badge badge-success">&#10003;</span>
+        <span class="text-sm">System Info Collector</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="badge badge-success">&#10003;</span>
+        <span class="text-sm">Log File Parser</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="badge badge-success">&#10003;</span>
+        <span class="text-sm">User Account Management</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="badge badge-success">&#10003;</span>
+        <span class="text-sm">Ticket Classifier + KB Suggestions</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="badge badge-success">&#10003;</span>
+        <span class="text-sm">Network Diagnostics</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

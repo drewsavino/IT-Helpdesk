@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Ticket Classifier{% endblock %}
+{% block page_title %}Ticket Classifier{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+
+  <!-- Input form -->
+  <div class="card">
+    <div class="card-title">Describe the Issue</div>
+    <form method="POST" action="{{ url_for('ticket') }}">
+      <div class="form-group">
+        <label for="description">Issue Description</label>
+        <textarea id="description" name="description" rows="5"
+          placeholder="e.g. My Wi-Fi keeps disconnecting every 30 minutes…">{{ description }}</textarea>
+        <div class="form-hint">Plain English — no special format required.</div>
+      </div>
+      <button type="submit" class="btn btn-primary">&#127915; Classify</button>
+    </form>
+  </div>
+
+  <!-- Result -->
+  <div>
+    {% if result %}
+      {% set priority_class = {'High': 'danger', 'Medium': 'warning', 'Low': 'success'}[result.priority] %}
+
+      <div class="card">
+        <div class="card-title">Classification Result</div>
+        <div class="kv-grid" style="margin-bottom:16px;">
+          <span class="key">Category</span>
+          <span class="val"><strong>{{ result.category }}</strong></span>
+
+          <span class="key">Priority</span>
+          <span class="val"><span class="badge badge-{{ priority_class }}">{{ result.priority }}</span></span>
+
+          <span class="key">Matched On</span>
+          <span class="val text-muted text-sm">{{ result.matched_keywords | join(", ") or "general match" }}</span>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);padding:14px;line-height:1.7;font-size:13px;">
+          <strong style="display:block;margin-bottom:6px;color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;">Suggested Action</strong>
+          {{ result.suggestion }}
+        </div>
+      </div>
+
+      {% if kb_articles %}
+      <div class="card">
+        <div class="card-title">Relevant KB Articles</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          {% for art in kb_articles %}
+          <a href="{{ url_for('kb_view', article_id=art.id) }}"
+             style="display:block;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);text-decoration:none;color:var(--text);transition:background .15s;"
+             onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+            <div style="font-weight:600;font-size:13px;">&#128218; {{ art.title }}</div>
+            {% if art.tags %}
+            <div style="margin-top:4px;">
+              {% for tag in art.tags.split(',') %}
+                <span class="tag">{{ tag.strip() }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    {% else %}
+      <div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">
+        <div style="font-size:40px;margin-bottom:12px;">&#127915;</div>
+        <div>Enter a description and click <strong>Classify</strong> to get started.</div>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

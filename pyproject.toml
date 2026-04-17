@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "it-helpdesk"
+version = "0.1.0"
+description = "Local IT Helpdesk Automation Suite"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "psutil>=5.9",
+    "rich>=13.0",
+    "flask>=3.0",
+]
+
+[project.scripts]
+it-helpdesk = "it_helpdesk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["it_helpdesk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

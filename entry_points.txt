@@ -1,0 +1,2 @@
+[console_scripts]
+it-helpdesk = it_helpdesk.cli:main

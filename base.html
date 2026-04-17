@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}IT Helpdesk{% endblock %} — IT Helpdesk Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">&#128187; IT Helpdesk</div>
+    <div class="tagline">Automation Suite</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <a href="{{ url_for('dashboard') }}"    class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <span class="icon">&#9778;</span> Dashboard
+    </a>
+    <a href="{{ url_for('system_info') }}"  class="nav-link {% if request.endpoint == 'system_info' %}active{% endif %}">
+      <span class="icon">&#128202;</span> System Info
+    </a>
+
+    <div class="nav-section">Tools</div>
+    <a href="{{ url_for('ticket') }}"       class="nav-link {% if request.endpoint == 'ticket' %}active{% endif %}">
+      <span class="icon">&#127915;</span> Ticket Classifier
+    </a>
+    <a href="{{ url_for('users_list') }}"   class="nav-link {% if 'users' in request.endpoint %}active{% endif %}">
+      <span class="icon">&#128100;</span> Users
+    </a>
+    <a href="{{ url_for('kb_list') }}"      class="nav-link {% if 'kb' in request.endpoint %}active{% endif %}">
+      <span class="icon">&#128218;</span> Knowledge Base
+    </a>
+    <a href="{{ url_for('diag') }}"         class="nav-link {% if request.endpoint == 'diag' %}active{% endif %}">
+      <span class="icon">&#128225;</span> Diagnostics
+    </a>
+  </nav>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="breadcrumb">IT Helpdesk Suite</div>
+      <h1>{% block page_title %}{% endblock %}</h1>
+    </div>
+    <div style="margin-left:auto">{% block topbar_actions %}{% endblock %}</div>
+  </div>
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('users_create') }}" class="btn btn-primary btn-sm">&#43; New User</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search / filter bar -->
+<form method="GET" action="{{ url_for('users_list') }}" class="search-form">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search username, name, email…" />
+  <select name="dept" style="width:180px;">
+    <option value="">All departments</option>
+    {% for d in departments %}
+      <option value="{{ d }}" {% if dept == d %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary">Search</button>
+  {% if query or dept %}
+    <a href="{{ url_for('users_list') }}" class="btn btn-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card" style="padding:0;">
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Display Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="mono">{{ u.username }}</td>
+          <td>{{ u.display_name }}</td>
+          <td class="text-muted mono" style="font-size:12px;">{{ u.email }}</td>
+          <td>{{ u.department or "—" }}</td>
+          <td>
+            {% if u.status == 'active' %}
+              <span class="badge badge-success">Active</span>
+            {% else %}
+              <span class="badge badge-danger">Disabled</span>
+            {% endif %}
+          </td>
+          <td class="text-muted text-sm">{{ u.created_at[:10] }}</td>
+          <td>
+            <div class="btn-group">
+              <!-- Reset Password -->
+              <form method="POST" action="{{ url_for('users_reset', username=u.username) }}" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Reset Password">&#128273; Reset</button>
+              </form>
+              <!-- Disable (only if active) -->
+              {% if u.status == 'active' %}
+              <form method="POST" action="{{ url_for('users_disable', username=u.username) }}" style="display:inline;"
+                    onsubmit="return confirm('Disable {{ u.username }}?')">
+                <button type="submit" class="btn btn-warning btn-sm">Disable</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      No users found.
+      <a href="{{ url_for('users_create') }}" class="btn btn-primary btn-sm" style="margin-left:10px;">Create one</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
