@@ -1,7 +1,5 @@
 # IT Helpdesk Automation Suite
 
-A local, offline-first collection of IT helpdesk tools for Windows. No external APIs or cloud services required.
-
 ---
 
 ## Features
